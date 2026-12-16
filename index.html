@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1248,7 +1249,7 @@
         <div class="brand-badge" aria-hidden="true">中</div>
         <h1 class="brand-title">麻雀クイック早見表</h1>
       </div>
-      <span class="rule-static-tag">Mリーグ公式</span>
+      <span class="rule-static-tag">Mリーグ公式ルール</span>
     </header>
 
     <!-- VIEW 1: SCORE TABLE -->
@@ -1439,7 +1440,7 @@
 
       <!-- DETAIL / REFERENCE SECTION -->
       <div id="fuDetailSection" class="hidden">
-        <div class="section-label"><span>符計算ルール早見表</span><span id="fuRuleNoteShort">Mリーグ準拠</span></div>
+        <div class="section-label"><span>符計算ルール早見表</span><span id="fuRuleNoteShort">Mリーグ公式ルール</span></div>
         <div class="score-card">
           <table class="ref-table">
             <thead>
@@ -1653,13 +1654,13 @@
       function renderRuleChrome() {
         state.mleagueRule = true;
         document.getElementById('ruleNoteBar').textContent =
-          'Mリーグ公式準拠：30符4翻・60符3翻は切り上げ満貫 ／ 11翻以上は三倍満（数え役満なし）／ 連風牌アタマは2符 ／ 1本場300点';
+          'Mリーグ公式ルール準拠：30符4翻・60符3翻は切り上げ満貫 ／ 11翻以上は三倍満（数え役満なし）／ 連風牌アタマは2符 ／ 1本場300点';
         const renpuBtn = document.getElementById('headRenpuBtn');
         renpuBtn.classList.add('hidden');
         if (state.fu.head === 4) state.fu.head = 2;
         document.getElementById('refHeadDesc').textContent = '三元牌・自風・場風（連風牌も+2）';
         document.getElementById('refHeadPts').textContent = '+2符';
-        document.getElementById('fuRuleNoteShort').textContent = 'Mリーグ公式';
+        document.getElementById('fuRuleNoteShort').textContent = 'Mリーグ公式ルール';
       }
 
       function renderScoreView() {
