@@ -1269,7 +1269,7 @@
     </header>
 
     <!-- VIEW 1: SCORE TABLE -->
-    <main id="view-score" class="view active">
+    <main id="view-score" class="view">
       <div class="control-row">
         <div class="seg-group" role="tablist" aria-label="親・子切り替え">
           <button type="button" class="seg-btn active" id="btnKo">子</button>
@@ -1322,7 +1322,7 @@
     </main>
 
     <!-- VIEW 2: FU CALCULATOR (EASY + DETAIL) -->
-    <section id="view-fu" class="view">
+    <section id="view-fu" class="view active">
       <div class="fu-result-sticky">
         <div class="fu-res-top">
           <div>
@@ -1514,11 +1514,11 @@
 
   <!-- BOTTOM TAB NAVIGATION -->
   <nav class="bottom-nav" aria-label="メインナビゲーション">
-    <button type="button" class="nav-btn active" data-tab="score">
+    <button type="button" class="nav-btn" data-tab="score">
       <span class="nav-icon" aria-hidden="true">🀄</span>
       <span class="nav-label">点数表</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="fu">
+    <button type="button" class="nav-btn active" data-tab="fu">
       <span class="nav-icon" aria-hidden="true">🧮</span>
       <span class="nav-label">符計算</span>
     </button>
@@ -1534,7 +1534,7 @@
 
       // ---------- STATE ----------
       const state = {
-        tab: 'score',
+        tab: 'fu',
         isOya: false,
         honba: 0,
         mleagueRule: true,
