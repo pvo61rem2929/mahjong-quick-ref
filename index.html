@@ -68,19 +68,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 14px 10px;
-      gap: 8px;
+      padding: 4px 14px 10px;
+      margin-bottom: 6px;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      min-width: 0;
     }
 
     .brand-badge {
-      width: 28px;
-      height: 34px;
+      width: 26px;
+      height: 32px;
       border-radius: 5px;
       background: var(--tile-bg);
       color: #c81e1e;
@@ -90,53 +93,39 @@
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 17px;
+      font-size: 16px;
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.02em;
       margin: 0;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin: 0;
-    }
-
-    .rule-toggle-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      border-radius: 999px;
-      padding: 8px 12px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.15s ease;
       white-space: nowrap;
     }
 
-    .rule-toggle-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
+    .rule-static-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 185, 66, 0.12);
+      border: 1px solid rgba(245, 185, 66, 0.35);
       color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    .rule-dot {
-      width: 7px;
-      height: 7px;
+    .rule-static-tag::before {
+      content: "";
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--text-dim);
-    }
-
-    .rule-toggle-btn.active .rule-dot {
       background: var(--accent);
     }
 
@@ -1257,15 +1246,9 @@
     <header class="top-header">
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">中</div>
-        <div>
-          <h1 class="brand-title">麻雀クイック早見表</h1>
-          <p class="brand-sub" id="brandSubText">Mリーグルール準拠・オフライン対応</p>
-        </div>
+        <h1 class="brand-title">麻雀クイック早見表</h1>
       </div>
-      <button type="button" id="ruleModeBtn" class="rule-toggle-btn active" aria-pressed="true">
-        <span class="rule-dot"></span>
-        <span id="ruleModeText">Mリーグ準拠</span>
-      </button>
+      <span class="rule-static-tag">Mリーグ公式</span>
     </header>
 
     <!-- VIEW 1: SCORE TABLE -->
@@ -1566,8 +1549,7 @@
       };
 
       try {
-        const savedRule = localStorage.getItem('mj_mleague_rule');
-        if (savedRule === '0') state.mleagueRule = false;
+        state.mleagueRule = true;
       } catch (e) {}
 
       // ---------- SCORE MATH ----------
@@ -1669,30 +1651,15 @@
       }
 
       function renderRuleChrome() {
-        const rBtn = document.getElementById('ruleModeBtn');
-        rBtn.classList.toggle('active', state.mleagueRule);
-        rBtn.setAttribute('aria-pressed', String(state.mleagueRule));
-        document.getElementById('ruleModeText').textContent = state.mleagueRule ? 'Mリーグ準拠' : '一般ルール';
-        document.getElementById('brandSubText').textContent = state.mleagueRule
-          ? 'Mリーグルール準拠・オフライン対応'
-          : '一般ルール（切上なし・数え役満あり）';
-        document.getElementById('ruleNoteBar').textContent = state.mleagueRule
-          ? 'Mリーグ公式準拠：30符4翻・60符3翻は切り上げ満貫 ／ 11翻以上は三倍満（数え役満なし）／ 連風牌アタマは2符 ／ 1本場300点'
-          : '一般ルール：切り上げ満貫なし（30符4翻=7,700/11,600）／ 13翻以上で数え役満あり ／ 連風牌アタマは4符選択可';
-
+        state.mleagueRule = true;
+        document.getElementById('ruleNoteBar').textContent =
+          'Mリーグ公式準拠：30符4翻・60符3翻は切り上げ満貫 ／ 11翻以上は三倍満（数え役満なし）／ 連風牌アタマは2符 ／ 1本場300点';
         const renpuBtn = document.getElementById('headRenpuBtn');
-        if (state.mleagueRule) {
-          renpuBtn.classList.add('hidden');
-          if (state.fu.head === 4) state.fu.head = 2;
-          document.getElementById('refHeadDesc').textContent = '三元牌・自風・場風（連風牌も+2）';
-          document.getElementById('refHeadPts').textContent = '+2符';
-          document.getElementById('fuRuleNoteShort').textContent = 'Mリーグ準拠';
-        } else {
-          renpuBtn.classList.remove('hidden');
-          document.getElementById('refHeadDesc').textContent = '三元牌・自風・場風（連風牌は+4）';
-          document.getElementById('refHeadPts').textContent = '+2 / +4符';
-          document.getElementById('fuRuleNoteShort').textContent = '一般ルール';
-        }
+        renpuBtn.classList.add('hidden');
+        if (state.fu.head === 4) state.fu.head = 2;
+        document.getElementById('refHeadDesc').textContent = '三元牌・自風・場風（連風牌も+2）';
+        document.getElementById('refHeadPts').textContent = '+2符';
+        document.getElementById('fuRuleNoteShort').textContent = 'Mリーグ公式';
       }
 
       function renderScoreView() {
@@ -2158,12 +2125,7 @@
       }
 
       // ---------- EVENT LISTENERS ----------
-      document.getElementById('ruleModeBtn').addEventListener('click', () => {
-        state.mleagueRule = !state.mleagueRule;
-        try { localStorage.setItem('mj_mleague_rule', state.mleagueRule ? '1' : '0'); } catch (e) {}
-        renderScoreView();
-        renderFuView();
-      });
+
 
       document.getElementById('btnKo').addEventListener('click', () => {
         state.isOya = false;
