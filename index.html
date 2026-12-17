@@ -1237,6 +1237,16 @@
       pointer-events: none;
     }
 
+    .mentsu-row.disabled {
+      opacity: 0.34;
+      pointer-events: none;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -1780,13 +1790,13 @@
         return list.map(m => `
           <div class="mentsu-row" id="mrow-${m.key}">
             <div class="mentsu-info">
-              <div class="mentsu-title">${m.title}</div>
-              <div class="mentsu-sub">${m.sub} <span class="mentsu-fu">+${m.fu}符</span></div>
+              <div class="mentsu-title" id="mtitle-${m.key}">${m.title}</div>
+              <div class="mentsu-sub" id="msub-${m.key}">${m.sub} <span class="mentsu-fu">+${m.fu}符</span></div>
             </div>
             <div class="stepper">
-              <button type="button" class="step-btn" data-mkey="${m.key}" data-delta="-1" aria-label="${m.title}を減らす">−</button>
+              <button type="button" class="step-btn" id="mdec-${m.key}" data-mkey="${m.key}" data-delta="-1" aria-label="${m.title}を減らす">−</button>
               <span class="step-val" id="mval-${m.key}">0</span>
-              <button type="button" class="step-btn" data-mkey="${m.key}" data-delta="1" aria-label="${m.title}を増やす">＋</button>
+              <button type="button" class="step-btn" id="minc-${m.key}" data-mkey="${m.key}" data-delta="1" aria-label="${m.title}を増やす">＋</button>
             </div>
           </div>
         `).join('');
@@ -1883,16 +1893,51 @@
         document.getElementById('fuEasySection').classList.toggle('disabled-section', isFiveOrMore);
         document.getElementById('fuQuestionWrap').classList.toggle('disabled-section', !isFiveOrMore && f.special !== 'normal');
 
+        const isMenzen = (f.agari === 'menzen_ron' || f.agari === 'menzen_tsumo');
+
+        if (isMenzen) {
+          f.mentsu.minko_c = 0;
+          f.mentsu.minko_y = 0;
+          f.mentsu.minkan_c = 0;
+          f.mentsu.minkan_y = 0;
+        }
+
+        const totalMentsuPre = Object.values(f.mentsu).reduce((a, b) => a + b, 0);
+
         let totalMentsu = 0;
         let mentsuFu = 0;
         for (const m of ALL_MENTSU) {
+          const isNakiMentsu = (m.key === 'minko_c' || m.key === 'minko_y' || m.key === 'minkan_c' || m.key === 'minkan_y');
+          const rowDisabled = isNakiMentsu && isMenzen;
+
           const c = f.mentsu[m.key];
           totalMentsu += c;
           mentsuFu += c * m.fu;
+
           const valEl = document.getElementById(`mval-${m.key}`);
           const rowEl = document.getElementById(`mrow-${m.key}`);
+          const titleEl = document.getElementById(`mtitle-${m.key}`);
+          const subEl = document.getElementById(`msub-${m.key}`);
+          const decEl = document.getElementById(`mdec-${m.key}`);
+          const incEl = document.getElementById(`minc-${m.key}`);
+
           if (valEl) valEl.textContent = String(c);
-          if (rowEl) rowEl.classList.toggle('has-count', c > 0);
+          if (rowEl) {
+            rowEl.classList.toggle('has-count', c > 0);
+            rowEl.classList.toggle('disabled', rowDisabled);
+          }
+
+          if (titleEl && subEl) {
+            titleEl.textContent = m.title;
+            if (rowDisabled) {
+              subEl.textContent = '鳴いた時のみ選択可';
+            } else {
+              subEl.innerHTML = `${m.sub} <span class="mentsu-fu">+${m.fu}符</span>`;
+            }
+          }
+
+          if (decEl) decEl.disabled = rowDisabled || c <= 0;
+          if (incEl) incEl.disabled = rowDisabled || totalMentsuPre >= 4;
         }
         document.getElementById('mentsuCountLabel').textContent = `${totalMentsu} / 4 組`;
 
@@ -2239,8 +2284,12 @@
         }
         const st = e.target.closest('[data-mkey]');
         if (st) {
+          if (st.disabled) return;
           const key = st.dataset.mkey;
           const delta = Number(st.dataset.delta);
+          const isNakiMentsu = (key === 'minko_c' || key === 'minko_y' || key === 'minkan_c' || key === 'minkan_y');
+          const isMenzen = (state.fu.agari === 'menzen_ron' || state.fu.agari === 'menzen_tsumo');
+          if (isNakiMentsu && isMenzen) return;
           const total = Object.values(state.fu.mentsu).reduce((a, b) => a + b, 0);
           const next = state.fu.mentsu[key] + delta;
           if (next < 0) return;
