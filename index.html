@@ -1387,10 +1387,10 @@
               <span class="preset-desc">鳴きなしロン・3枚組なし</span>
               <span class="preset-fu-tag">30符 ロン</span>
             </button>
-            <button type="button" class="preset-btn" data-preset="naki_simple">
-              <span class="preset-title">鳴いた手（3枚組なし）</span>
-              <span class="preset-desc">チー中心・役牌ポン1つまで</span>
-              <span class="preset-fu-tag">30符 ロン</span>
+            <button type="button" class="preset-btn" data-preset="toitoi">
+              <span class="preset-title">トイトイ（対々和）</span>
+              <span class="preset-desc">3枚組×4（下で字牌・暗刻を調整可）</span>
+              <span class="preset-fu-tag">30符〜 鳴き</span>
             </button>
           </div>
         </div>
@@ -1828,6 +1828,12 @@
 
       function applyPreset(presetId) {
         const f = state.fu;
+        if (f.preset === presetId && f.special !== 'normal') {
+          f.preset = null;
+          f.special = 'normal';
+          renderFuView();
+          return;
+        }
         f.preset = presetId;
         clearMentsu();
         f.wait = 0;
@@ -1839,11 +1845,13 @@
           f.special = 'chitoi';
           f.agari = 'menzen_ron';
         } else if (presetId === 'pinfu_ron') {
-          f.special = 'normal';
+          f.special = 'pinfu_ron';
           f.agari = 'menzen_ron';
-        } else if (presetId === 'naki_simple') {
+        } else if (presetId === 'toitoi') {
           f.special = 'normal';
           f.agari = 'naki_ron';
+          f.mentsu.minko_c = 4;
+          if (f.han < 2) f.han = 2;
         }
         renderFuView();
       }
@@ -1965,6 +1973,11 @@
           rawFu = 20;
           isTsumo = true;
           breakdown = 'ピンフ＋ツモ固定（20符・ツモ符なし）';
+        } else if (f.special === 'pinfu_ron') {
+          finalFu = 30;
+          rawFu = 30;
+          isTsumo = false;
+          breakdown = 'ピンフ＋ロン固定（基本20 + 門前ロン10 = 30符）';
         } else if (f.special === 'chitoi') {
           finalFu = 25;
           rawFu = 25;
